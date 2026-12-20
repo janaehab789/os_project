@@ -1,0 +1,14 @@
+# Temporary files
+*.tmp
+*.log
+
+# Editor files
+*.swp
+*~
+
+# Generated monitoring data
+data/*.csv
+data/*.json
+
+# System files
+.DS_Store
