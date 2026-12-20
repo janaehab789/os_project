@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 # Find the project root regardless of where the script is executed
@@ -12,9 +11,10 @@ STATE_FILE="$PROJECT_ROOT/$STATE_FILE"
 mkdir -p "$(dirname "$HISTORY_FILE")"
 mkdir -p "$(dirname "$STATE_FILE")"
 
-# Create CSV header if the history file does not exist
-if [ ! -f "$HISTORY_FILE" ]; then
-    echo "timestamp,cpu_percent,ram_percent,ram_used_mb,ram_total_mb,disk_percent,rx_bytes,tx_bytes" > "$HISTORY_FILE"
+CSV_HEADER="timestamp,cpu_percent,ram_percent,ram_used_mb,ram_total_mb,disk_percent,rx_bytes,tx_bytes"
+
+if [ ! -s "$HISTORY_FILE" ]; then
+    echo "$CSV_HEADER" > "$HISTORY_FILE"
 fi
 
 echo "SENSES monitoring started..."
