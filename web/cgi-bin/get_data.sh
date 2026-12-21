@@ -34,8 +34,9 @@ if [ -r "$HISTORY_FILE" ]; then
         gsub(/\\\\/, "\\\\\\\\", $1)
         gsub(/"/, "\\\\\"", $1)
         if (count++) printf ","
-        printf "{\\\"timestamp\\\":\\\"%s\\\",\\\"cpu_percent\\\":%s,\\\"ram_percent\\\":%s,\\\"disk_percent\\\":%s}", $1, $2+0, $3+0, $6+0
+        printf "{\"timestamp\":\"%s\",\"cpu_percent\":%s,\"ram_percent\":%s,\"disk_percent\":%s}", $1, $2+0, $3+0, $6+0
     }'
+fi
 printf ']'
 
 printf ',"alerts":['
