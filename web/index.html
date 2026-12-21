@@ -1,92 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SysPet Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <title>SysPet | System Overview</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark">S</span>
+      <span><strong>SysPet</strong><small>System Monitor</small></span>
+      <span class="version">v1.0</span>
+    </a>
+    <div class="nav-group">
+      <span class="nav-heading">OVERVIEW</span>
+      <a class="nav-link active" href="#overview"><span>◈</span> Dashboard</a>
+      <a class="nav-link" href="#resources"><span>▤</span> Resources</a>
+      <a class="nav-link" href="#predictions"><span>⌁</span> Predictions</a>
+    </div>
+    <div class="nav-group">
+      <span class="nav-heading">MONITORING</span>
+      <a class="nav-link" href="#security"><span>⬡</span> Security</a>
+      <a class="nav-link" href="#activity"><span>◷</span> Activity & Alerts</a>
+      <a class="nav-link" href="system_report.html"><span>▧</span> Reports</a>
+    </div>
+    <div class="sidebar-health">
+      <div class="health-label"><span class="status-dot"></span> SYSTEM HEALTH</div>
+      <strong id="sidebar-health-value">Awaiting data</strong>
+      <small id="sidebar-health-note">Waiting for first measurement</small>
+    </div>
+    <div class="sidebar-footer">SYSPET · LINUX MONITOR</div>
+  </aside>
 
-    <header>
-        <div>
-            <h1>SysPet 🐿️</h1>
-            <p>Your little system monitor</p>
-        </div>
-        <div id="connection-status">Connecting...</div>
+  <main class="main">
+    <header class="topbar" id="overview">
+      <div>
+        <div class="breadcrumb">WORKSPACE <span>/</span> OVERVIEW</div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Live system performance and health insights</p>
+      </div>
+      <div class="top-actions">
+        <span class="server-pill"><span class="status-dot"></span><span id="connection-status">Connecting</span></span>
+        <button id="refresh-button" class="refresh-button" type="button">↻ <span>Refresh</span></button>
+      </div>
     </header>
 
-    <main>
-        <section class="pet-section">
-            <div id="pet-emoji">🐿️</div>
-            <h2 id="pet-mood">Waiting for data...</h2>
-            <p id="pet-message">Your squirrel is getting ready.</p>
-        </section>
+    <section class="metric-grid" id="resources">
+      <article class="metric-card cyan">
+        <div class="metric-heading"><span>CPU USAGE</span><span class="metric-icon">◉</span></div>
+        <div class="metric-value" id="cpu">--<small>%</small></div>
+        <div class="meter"><span id="cpu-bar"></span></div>
+        <div class="metric-foot"><span>Processor utilization</span><span id="cpu-state">--</span></div>
+      </article>
+      <article class="metric-card violet">
+        <div class="metric-heading"><span>MEMORY</span><span class="metric-icon">▣</span></div>
+        <div class="metric-value" id="ram">--<small>%</small></div>
+        <div class="meter"><span id="ram-bar"></span></div>
+        <div class="metric-foot"><span id="ram-details">Memory utilization</span><span id="ram-state">--</span></div>
+      </article>
+      <article class="metric-card amber">
+        <div class="metric-heading"><span>DISK USAGE</span><span class="metric-icon">▤</span></div>
+        <div class="metric-value" id="disk">--<small>%</small></div>
+        <div class="meter"><span id="disk-bar"></span></div>
+        <div class="metric-foot"><span>Root filesystem</span><span id="disk-state">--</span></div>
+      </article>
+      <article class="metric-card green">
+        <div class="metric-heading"><span>NETWORK</span><span class="metric-icon">ϟ</span></div>
+        <div class="metric-value network-value" id="network-rx">--</div>
+        <div class="metric-foot"><span>Received since boot</span><strong id="network-tx">Sent: --</strong></div>
+        <div class="metric-foot network-note">Cumulative bytes from /proc/net/dev</div>
+      </article>
+    </section>
 
-        <section>
-            <h2>System Resources</h2>
+    <section class="content-grid">
+      <article class="panel traffic-panel">
+        <div class="panel-header">
+          <div><span class="eyebrow">PERFORMANCE HISTORY</span><h2>Resource activity</h2><p>Recent CPU, RAM and disk measurements</p></div>
+          <span class="live-tag"><span class="status-dot"></span> HISTORY</span>
+        </div>
+        <div class="chart-legend">
+          <span><i class="legend-dot cpu-dot"></i>CPU</span>
+          <span><i class="legend-dot ram-dot"></i>RAM</span>
+          <span><i class="legend-dot disk-dot"></i>Disk</span>
+        </div>
+        <div class="chart-wrap"><canvas id="history-chart" aria-label="Recent CPU, RAM and disk usage chart"></canvas></div>
+        <div class="chart-axis"><span>Older</span><span>Most recent</span></div>
+      </article>
 
-            <div class="cards">
-                <article class="card">
-                    <h3>CPU Usage</h3>
-                    <p id="cpu">--%</p>
-                </article>
+      <article class="panel pet-panel">
+        <div class="panel-header">
+          <div><span class="eyebrow">YOUR SYSTEM COMPANION</span><h2>SysPet mood</h2><p>Your little guardian reacts to system health</p></div>
+          <span class="pet-live">● LIVE</span>
+        </div>
+        <div class="mascot-stage" id="mascot-stage">
+          <div class="mascot-aura"></div>
+          <img id="squirrel-image" src="assets/squirrel-happy.png" alt="SysPet squirrel mascot, happy">
+        </div>
+        <div class="pet-mood-row"><strong id="pet-mood">Waiting for data</strong><span class="mood-chip" id="mood-chip">INITIALIZING</span></div>
+        <p class="pet-message" id="pet-message">Your squirrel is waiting for its first system update.</p>
+      </article>
+    </section>
 
-                <article class="card">
-                    <h3>RAM Usage</h3>
-                    <p id="ram">--%</p>
-                    <small id="ram-details"></small>
-                </article>
+    <section class="section-block" id="predictions">
+      <div class="section-title"><div><span class="eyebrow">BRAIN ANALYSIS</span><h2>30-minute resource forecast</h2></div><span class="subtle-label">LINEAR TREND ESTIMATE</span></div>
+      <div class="prediction-grid">
+        <article class="prediction-card"><span>CPU FORECAST</span><strong id="cpu-prediction">--%</strong><p id="cpu-trend">Waiting for analysis</p></article>
+        <article class="prediction-card"><span>RAM FORECAST</span><strong id="ram-prediction">--%</strong><p id="ram-trend">Waiting for analysis</p></article>
+        <article class="prediction-card"><span>DISK FORECAST</span><strong id="disk-prediction">--%</strong><p id="disk-trend">Waiting for analysis</p></article>
+      </div>
+    </section>
 
-                <article class="card">
-                    <h3>Disk Usage</h3>
-                    <p id="disk">--%</p>
-                </article>
+    <section class="section-block" id="security">
+      <div class="section-title"><div><span class="eyebrow">GUARD DOG</span><h2>Security status</h2></div></div>
+      <article class="security-panel">
+        <div class="security-shield">⬡</div>
+        <div class="security-copy"><strong id="security-status">Waiting for security check</strong><p id="security-message">GUARD DOG has not reported a status yet.</p></div>
+        <span class="security-badge" id="security-badge">PENDING</span>
+      </article>
+    </section>
 
-                <article class="card">
-                    <h3>Network Received</h3>
-                    <p id="network-rx">--</p>
-                    <small>Bytes since boot</small>
-                </article>
+    <section class="section-block" id="activity">
+      <div class="section-title"><div><span class="eyebrow">EVENT STREAM</span><h2>Recent alerts</h2></div><span class="subtle-label" id="alert-count">0 EVENTS</span></div>
+      <article class="panel alerts-panel"><ul id="alert-list"><li class="empty-alert">No alert data available yet.</li></ul></article>
+    </section>
 
-                <article class="card">
-                    <h3>Network Sent</h3>
-                    <p id="network-tx">--</p>
-                    <small>Bytes since boot</small>
-                </article>
-            </div>
-        </section>
-
-        <section>
-            <h2>BRAIN Predictions</h2>
-
-            <div class="cards">
-                <article class="card">
-                    <h3>CPU Prediction</h3>
-                    <p id="cpu-prediction">--</p>
-                    <small id="cpu-trend"></small>
-                </article>
-
-                <article class="card">
-                    <h3>RAM Prediction</h3>
-                    <p id="ram-prediction">--</p>
-                    <small id="ram-trend"></small>
-                </article>
-
-                <article class="card">
-                    <h3>Disk Prediction</h3>
-                    <p id="disk-prediction">--</p>
-                    <small id="disk-trend"></small>
-                </article>
-            </div>
-        </section>
-
-        <section>
-            <h2>Last Update</h2>
-            <p id="last-update">Waiting for data...</p>
-        </section>
-    </main>
-
-    <script src="app.js"></script>
+    <footer><span>SysPet · Linux system monitoring</span><span>Last update: <strong id="last-update">Not available</strong></span></footer>
+  </main>
+</div>
+<script src="app.js"></script>
 </body>
 </html>

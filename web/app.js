@@ -1,98 +1,19 @@
 const API_URL = "/syspet-api/get_data.sh";
-
-function displayValue(value, suffix = "") {
-    const number = Number(value);
-
-    if (value === undefined || value === null || value === "" ||
-        !Number.isFinite(number)) {
-        return "--";
-    }
-
-    return number.toFixed(2) + suffix;
-}
-
-function updatePrediction(resource, data) {
-    const prediction = data?.[resource];
-
-    document.getElementById(`${resource}-prediction`).textContent =
-        prediction ? displayValue(prediction.predicted_30m, "%") : "--";
-
-    document.getElementById(`${resource}-trend`).textContent =
-        prediction
-            ? `Trend: ${prediction.trend} | Status: ${prediction.predicted_status}`
-            : "Prediction unavailable";
-}
-
-async function updateDashboard() {
-    const connection = document.getElementById("connection-status");
-
-    try {
-        const response = await fetch(API_URL, { cache: "no-store" });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        const system = data.system || {};
-        const pet = data.pet || {};
-        const predictions = data.predictions || {};
-
-        document.getElementById("cpu").textContent =
-            displayValue(system.cpu_percent, "%");
-
-        document.getElementById("ram").textContent =
-            displayValue(system.ram_percent, "%");
-
-        document.getElementById("ram-details").textContent =
-            system.ram_used_mb !== undefined
-                ? `${system.ram_used_mb} MB / ${system.ram_total_mb} MB`
-                : "";
-
-        document.getElementById("disk").textContent =
-            displayValue(system.disk_percent, "%");
-
-        document.getElementById("network-rx").textContent =
-            system.rx_bytes !== undefined
-                ? Number(system.rx_bytes).toLocaleString()
-                : "--";
-
-        document.getElementById("network-tx").textContent =
-            system.tx_bytes !== undefined
-                ? Number(system.tx_bytes).toLocaleString()
-                : "--";
-
-        document.getElementById("pet-emoji").textContent =
-            pet.emoji || "🐿️";
-
-        document.getElementById("pet-mood").textContent =
-            pet.mood || "Waiting for data...";
-
-        document.getElementById("pet-message").textContent =
-            pet.message || "The squirrel is waiting for its first update.";
-
-        updatePrediction("cpu", predictions);
-        updatePrediction("ram", predictions);
-        updatePrediction("disk", predictions);
-
-        document.getElementById("last-update").textContent =
-            system.timestamp || "Not available";
-
-        connection.textContent = "Connected";
-        connection.style.background = "#e8f5e9";
-        connection.style.color = "#26734d";
-
-    } catch (error) {
-        console.error("Dashboard update failed:", error);
-
-        connection.textContent = "Connection error";
-        connection.style.background = "#ffebee";
-        connection.style.color = "#c62828";
-    }
-}
-
-updateDashboard();
-
-// Refresh dashboard every 5 seconds.
-setInterval(updateDashboard, 5000);
+const MOODS = {
+  happy:   {file:"squirrel-happy.png", label:"HAPPY", color:"#35d38a", tip:"Everything looks good. Your system is in a healthy state."},
+  curious: {file:"squirrel-curious.png",label:"CURIOUS",color:"#35c7e8",tip:"The squirrel is keeping an eye on resource usage."},
+  worried: {file:"squirrel-worried.png",label:"WORRIED",color:"#f5a94f",tip:"Resource usage is getting high. Keep an eye on the system."},
+  scared:  {file:"squirrel-scared.png", label:"SCARED", color:"#f06b78",tip:"Critical resource pressure detected. Your attention may be needed."},
+  angry:   {file:"squirrel-angry.png",  label:"ANGRY",  color:"#f06b78",tip:"GUARD DOG detected a security alert. Review the security checks."}
+};
+const byId = id => document.getElementById(id);
+function numeric(value){const n=Number(value);return value!==null&&value!==""&&Number.isFinite(n)?n:null;}
+function prettyBytes(value){const n=numeric(value);if(n===null)return "--";const units=["B","KB","MB","GB","TB"];let v=n,i=0;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${v.toFixed(i===0?0:1)} ${units[i]}`;}
+function setMetric(key,value){const n=numeric(value);byId(key).innerHTML=n===null?'--<small>%</small>':`${n.toFixed(1)}<small>%</small>`;const bar=byId(`${key}-bar`);bar.style.width=n===null?"0%":`${Math.max(0,Math.min(100,n))}%`;const state=byId(`${key}-state`);state.textContent=n===null?"N/A":n>=90?"Critical":n>=80?"High":"Normal";bar.style.background=n>=90?"#f06b78":n>=80?"#f5a94f":"";}
+function updatePet(pet){const mood=String(pet?.mood||"happy").toLowerCase();const config=MOODS[mood]||MOODS.happy;const img=byId("squirrel-image");img.src=`assets/${config.file}`;img.alt=`SysPet squirrel mascot, ${mood}`;const stage=byId("mascot-stage");stage.className=`mascot-stage mood-${mood}`;byId("pet-mood").textContent=mood;byId("pet-mood").style.color=config.color;byId("mood-chip").textContent=config.label;byId("mood-chip").style.color=config.color;byId("mood-chip").style.borderColor=config.color+"66";byId("pet-message").textContent=pet?.message||config.tip;}
+function updatePrediction(resource,predictions){const p=predictions?.[resource];byId(`${resource}-prediction`).textContent=p?`${Number(p.predicted_30m).toFixed(1)}%`:"--%";byId(`${resource}-trend`).textContent=p?`Trend: ${p.trend} · Forecast: ${p.predicted_status}`:"Prediction unavailable";}
+function drawHistory(rows){const canvas=byId("history-chart");const rect=canvas.getBoundingClientRect();const dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const width=rect.width,height=rect.height;const pad={l:30,r:8,t:12,b:18};const cw=width-pad.l-pad.r,ch=height-pad.t-pad.b;ctx.clearRect(0,0,width,height);ctx.font="10px DM Mono, monospace";ctx.fillStyle="#687287";ctx.strokeStyle="#252b3a";ctx.lineWidth=1;for(let v=0;v<=100;v+=25){const y=pad.t+ch-(v/100)*ch;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();ctx.fillText(String(v),2,y+3);}const series=[["cpu_percent","#35c7e8"],["ram_percent","#a78bfa"],["disk_percent","#f5a94f"]];if(!Array.isArray(rows)||rows.length<2){ctx.fillStyle="#8b94a7";ctx.textAlign="center";ctx.fillText("Collect more measurements to display history",width/2,height/2);ctx.textAlign="left";return;}for(const [key,color] of series){ctx.beginPath();rows.forEach((row,i)=>{const x=pad.l+(i/(rows.length-1))*cw;const val=Math.max(0,Math.min(100,Number(row[key])||0));const y=pad.t+ch-(val/100)*ch;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();}}
+function updateAlerts(alerts){const list=byId("alert-list");list.replaceChildren();const entries=Array.isArray(alerts)?alerts.slice(-8).reverse():[];byId("alert-count").textContent=`${entries.length} EVENTS`;if(!entries.length){const li=document.createElement("li");li.className="empty-alert";li.textContent="No recent alerts recorded.";list.append(li);return;}for(const item of entries){const li=document.createElement("li");li.textContent=typeof item==="string"?item:String(item.message||"Alert");list.append(li);}}
+function updateSecurity(status){const s=String(status||"unknown").trim().toLowerCase();const names={normal:["Security checks completed","No security alerts were reported.","NORMAL","#35d38a"],alert:["Security alert detected","GUARD DOG reported suspicious activity. Review the security log.","ALERT","#f06b78"],incomplete:["Security checks incomplete","One or more checks could not be completed.","INCOMPLETE","#f5a94f"]};const v=names[s]||["Security status unavailable","Run GUARD DOG to update the security status.","PENDING","#8992a5"];byId("security-status").textContent=v[0];byId("security-message").textContent=v[1];byId("security-badge").textContent=v[2];byId("security-badge").style.color=v[3];}
+async function updateDashboard(){const status=byId("connection-status");try{const response=await fetch(API_URL,{cache:"no-store"});if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();const system=data.system||{},pred=data.predictions||{},pet=data.pet||{};setMetric("cpu",system.cpu_percent);setMetric("ram",system.ram_percent);setMetric("disk",system.disk_percent);byId("ram-details").textContent=system.ram_used_mb!==undefined?`${system.ram_used_mb} / ${system.ram_total_mb} MB`:"Memory utilization";byId("network-rx").textContent=prettyBytes(system.rx_bytes);byId("network-tx").textContent=`Sent: ${prettyBytes(system.tx_bytes)}`;updatePrediction("cpu",pred);updatePrediction("ram",pred);updatePrediction("disk",pred);updatePet(pet);updateSecurity(data.security_status||pet.security_status);updateAlerts(data.alerts);drawHistory(data.history);byId("last-update").textContent=system.timestamp||"Not available";status.textContent="ONLINE";status.style.color="#35d38a";const values=[numeric(system.cpu_percent),numeric(system.ram_percent),numeric(system.disk_percent)].filter(v=>v!==null);const health=values.length?Math.max(0,100-Math.max(...values)):"--";byId("sidebar-health-value").textContent=health==="--"?"Awaiting data":`${health.toFixed(1)}%`;byId("sidebar-health-note").textContent="Headroom from highest resource usage";}catch(error){console.error("Dashboard update failed:",error);status.textContent="CONNECTION ERROR";status.style.color="#f06b78";}}
+byId("refresh-button").addEventListener("click",updateDashboard);updateDashboard();setInterval(updateDashboard,5000);window.addEventListener("resize",()=>{if(window.__syspetHistory)drawHistory(window.__syspetHistory);});
