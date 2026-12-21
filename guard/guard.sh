@@ -35,17 +35,27 @@ run_check "FILE INTEGRITY" "integrity_check.sh"
 
 echo
 echo "======================================"
+echo
+echo "======================================"
 echo "           SECURITY SUMMARY"
 echo "======================================"
 echo "Alerts: $alerts"
 echo "Checks with errors: $errors"
 
+mkdir -p "$PROJECT_ROOT/data"
+
 if [ "$alerts" -gt 0 ]; then
+    security_status="alert"
     echo "GUARD DOG STATUS: ALERT"
 elif [ "$errors" -gt 0 ]; then
+    security_status="incomplete"
     echo "GUARD DOG STATUS: INCOMPLETE"
 else
+    security_status="normal"
     echo "GUARD DOG STATUS: NORMAL"
 fi
 
+echo "$security_status" > "$PROJECT_ROOT/data/security_status.txt"
+
+echo "Security status saved."
 echo "======================================"
