@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SysPet Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>SysPet 🐿️</h1>
+            <p>Your little system monitor</p>
+        </div>
+        <div id="connection-status">Connecting...</div>
+    </header>
+
+    <main>
+        <section class="pet-section">
+            <div id="pet-emoji">🐿️</div>
+            <h2 id="pet-mood">Waiting for data...</h2>
+            <p id="pet-message">Your squirrel is getting ready.</p>
+        </section>
+
+        <section>
+            <h2>System Resources</h2>
+
+            <div class="cards">
+                <article class="card">
+                    <h3>CPU Usage</h3>
+                    <p id="cpu">--%</p>
+                </article>
+
+                <article class="card">
+                    <h3>RAM Usage</h3>
+                    <p id="ram">--%</p>
+                    <small id="ram-details"></small>
+                </article>
+
+                <article class="card">
+                    <h3>Disk Usage</h3>
+                    <p id="disk">--%</p>
+                </article>
+
+                <article class="card">
+                    <h3>Network Received</h3>
+                    <p id="network-rx">--</p>
+                    <small>Bytes since boot</small>
+                </article>
+
+                <article class="card">
+                    <h3>Network Sent</h3>
+                    <p id="network-tx">--</p>
+                    <small>Bytes since boot</small>
+                </article>
+            </div>
+        </section>
+
+        <section>
+            <h2>BRAIN Predictions</h2>
+
+            <div class="cards">
+                <article class="card">
+                    <h3>CPU Prediction</h3>
+                    <p id="cpu-prediction">--</p>
+                    <small id="cpu-trend"></small>
+                </article>
+
+                <article class="card">
+                    <h3>RAM Prediction</h3>
+                    <p id="ram-prediction">--</p>
+                    <small id="ram-trend"></small>
+                </article>
+
+                <article class="card">
+                    <h3>Disk Prediction</h3>
+                    <p id="disk-prediction">--</p>
+                    <small id="disk-trend"></small>
+                </article>
+            </div>
+        </section>
+
+        <section>
+            <h2>Last Update</h2>
+            <p id="last-update">Waiting for data...</p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

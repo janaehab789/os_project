@@ -1,0 +1,119 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #263238;
+    padding: 25px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #26734d;
+    font-size: 30px;
+}
+
+header p {
+    color: #667085;
+    margin-top: 5px;
+}
+
+#connection-status {
+    background: #e8f5e9;
+    color: #26734d;
+    padding: 10px 15px;
+    border-radius: 20px;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+section h2 {
+    margin-bottom: 15px;
+}
+
+.pet-section {
+    text-align: center;
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+#pet-emoji {
+    font-size: 65px;
+    margin-bottom: 10px;
+}
+
+#pet-mood {
+    text-transform: capitalize;
+    color: #26734d;
+}
+
+#pet-message {
+    color: #667085;
+    margin-top: 10px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #667085;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #26734d;
+}
+
+.card small {
+    display: block;
+    margin-top: 8px;
+    color: #667085;
+}
+
+#last-update {
+    color: #667085;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    header {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+}
